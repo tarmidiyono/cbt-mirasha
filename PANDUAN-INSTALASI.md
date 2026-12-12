@@ -1,4 +1,4 @@
-# Panduan Instalasi — CBT Ujian MI. Raudlatus Shalihin
+# Panduan Instalasi — CBT Ujian MI. Raudlatus Shalihin (v1.2.0)
 
 Panduan untuk orang awam. Total waktu ±45–60 menit. Anda membutuhkan: akun Google (sebaiknya akun resmi madrasah), akun GitHub (gratis), dan laptop.
 
@@ -92,12 +92,21 @@ Unggah ulang berkas yang berubah (atau `git push`). Situs diperbarui ±1 menit. 
 
 ## C. Masuk pertama (admin)
 
-1. Buka alamat situs → tautan **Masuk sebagai Proktor / Pengawas / Guru** → pengguna `admin` + sandi dari A5.
+1. Buka alamat situs → pilih tab **Admin** (untuk Admin/Proktor/Pengawas) atau **Guru** → pengguna `admin` + sandi dari A5. Siswa memakai tab **Siswa** (NISN + token).
 2. Menu **Madrasah**: periksa nama madrasah, tahun ajaran, daftar kelas & mata pelajaran; isi **Alamat aplikasi (GitHub Pages)**; **Simpan**. Lalu **Ganti kata sandi saya**.
 3. Menu **Ruang** → tambah ruang (mis. `Ruang 01`). Menu **Peserta** → **Impor** CSV (unduh templatnya, isi, **Pindai** dulu baru **Impor**).
 4. Menu **Stimulus** dan **Soal**: tambah manual atau impor CSV. Tipe soal: **PG**, **PG Kompleks**, **Benar/Salah**. Satu stimulus (bacaan/gambar) dapat dipakai banyak soal.
 5. Menu **Akun Staf**: buat akun **Pengawas Ruang** (isi ruang yang diawasi) dan **Guru** (isi mapel yang diampu).
 6. *(Disarankan sebelum ujian resmi)* Login sebagai `darurat` → **Madrasah → Isi data contoh** untuk mencoba alur dengan data palsu.
+
+## C2. Atur acak soal dan anti-curang (v1.2)
+
+- **Acak soal**: menu **Soal** → kartu **Pengaturan Acak Soal** → pilih mata pelajaran (atau "Semua mapel") → atur saklar *Acak urutan soal* dan *Acak pilihan jawaban* → **Simpan**. Berlaku untuk sesi yang memilih "Ikuti pengaturan Bank Soal" (bawaan saat membuat sesi).
+- **Anti-curang**: menu **Madrasah → Anti-Curang & Aturan Ujian**. *Batas peringatan* bawaan 3: pelanggaran ke-1 dan ke-2 membunyikan alarm + layar peringatan; ke-3 membuat ujian **otomatis terkirim**. Isi 0 untuk mematikan pengiriman otomatis. Alarm juga dapat dimatikan.
+- Yang dihitung sebagai pelanggaran: pindah tab/minimize, jendela kehilangan fokus, keluar dari layar penuh. Percobaan menyalin/mencetak hanya dicatat. Perhitungan ada di server.
+- **Log Pelanggaran**: menu **Log Pelanggaran** (Admin dan Pengawas) menampilkan riwayat per siswa, ringkasan per siswa, filter, ekspor CSV/Excel, dan cetak.
+
+> Catatan: alarm membutuhkan siswa menekan **Mulai Ujian** (peramban mewajibkan interaksi pengguna sebelum suara boleh diputar). Pada sebagian HP, peramban menghentikan JavaScript saat aplikasi di latar; peringatan dan alarm akan muncul begitu siswa kembali ke halaman ujian, dan kejadian tetap tercatat.
 
 ## D. Hari ujian
 
@@ -113,6 +122,13 @@ Unggah ulang berkas yang berubah (atau `git push`). Situs diperbarui ±1 menit. 
 - **Pasang di HP**: Android Chrome → ⋮ → *Instal aplikasi*. iPhone Safari → Bagikan → *Tambahkan ke Layar Utama*.
 - **Dokumen resmi**: **Cetak & Dokumen → Dokumen Resmi** → *Siapkan template bawaan* → tambah pejabat (nama, jabatan, akun, PIN 6 angka) → *Buat dokumen* → Ajukan → pejabat menyetujui dengan PIN → Terbitkan (PDF ber-QR).
 
+## F0. Memperbarui dari versi 1.0 ke 1.2
+1. Apps Script: tempel ulang isi berkas `Config`, `Core`, `Auth`, `Master`, `Ujian`, `Monitor`, `Sistem` (yang lain tidak berubah) → **Ctrl+S**.
+2. Jalankan fungsi `setupAppEnvironment` sekali (aman diulang; sesi lama otomatis mengikuti pengaturan acak Bank Soal).
+3. **Deploy → Kelola penerapan → ikon pensil → Versi: Versi baru → Deploy** (URL `/exec` tidak berubah).
+4. Frontend: ganti isi repository GitHub dengan isi ZIP v1.2.0, **kecuali** `js/config.js` yang sudah berisi URL Anda (tetapi salin baris `LOGO_BAWAAN`, `BG_LOGIN`, `FOTO_KELAS`, `VERSI` dari berkas baru).
+5. Tekan **Ctrl+F5** di peramban; PWA di HP otomatis memperbarui diri pada pembukaan berikutnya.
+
 ## F. Memperbarui backend
 Ubah kode di Apps Script → **Deploy** → **Kelola penerapan** → ikon pensil → **Versi: Versi baru** → **Deploy**. URL `/exec` tidak berubah. Bila Anda mengedit langsung isi Google Sheets, jalankan fungsi `bersihkanCache` agar aplikasi membaca data terbaru.
 
@@ -123,6 +139,7 @@ Ubah kode di Apps Script → **Deploy** → **Kelola penerapan** → ikon pensil
 | "Aplikasi belum dikonfigurasi" | `js/config.js` masih berisi alamat contoh → ulangi B1 lalu unggah ulang. |
 | "Server membalas tidak valid" / tidak bisa terhubung | URL harus berakhiran `/exec`, akses **Siapa saja**; deployment harus versi terbaru (bagian F). |
 | `… is not defined` saat Jalankan | Ada berkas `.gs` yang belum ditempel/disimpan atau namanya salah. |
+| Siswa langsung "dikirim otomatis" | Batas peringatan tercapai (bawaan 3). Ubah di Madrasah → Anti-Curang, atau isi 0 untuk mematikan. |
 | Siswa: "Belum waktunya ujian" | Jam mulai sesi belum tiba (siswa boleh masuk 15 menit lebih awal; ubah di Madrasah). |
 | Siswa: "Sesi ujian belum dibuka" | Sesi masih Draf → **Aktifkan**. |
 | Gambar stimulus tidak tampil | Kebijakan Google Workspace sekolah melarang berbagi publik. Minta admin Workspace mengizinkan "siapa pun dengan tautan" untuk folder `Gambar_Stimulus`, atau pakai akun Google biasa. |
@@ -132,5 +149,6 @@ Ubah kode di Apps Script → **Deploy** → **Kelola penerapan** → ikon pensil
 ## H. Batasan yang perlu diketahui
 - Peramban **tidak dapat mengunci** perangkat siswa. Aplikasi mengurangi kecurangan (soal & pilihan diacak per siswa, token per sesi, waktu dari server, pencatatan keluar tab/layar penuh) tetapi tidak menghilangkannya — pengawasan ruang tetap diperlukan.
 - Kuota Google Apps Script akun gratis: ±90 menit waktu eksekusi/hari dan 30 eksekusi bersamaan. Jalur ujian dirancang sangat ringan (tanpa baca Sheets pada penyimpanan jawaban), tetapi **lakukan uji coba dengan 10–20 siswa sebelum ujian resmi** dan pakai akun Google Workspace madrasah bila memungkinkan.
+- Font desain dimuat dari Google Fonts (offline memakai font sistem). Foto latar login dan logo bawaan berasal dari desain dan dimuat dari server Google; ganti di `js/config.js` bila ingin berkas sendiri.
 - QR pada kartu/dokumen memakai layanan `api.qrserver.com` (hanya memuat tautan verifikasi, tanpa data pribadi).
 - Aplikasi ini diuji dengan simulator Google Apps Script dan browser otomatis; **uji pada akun Google Anda sendiri sebelum dipakai ujian sungguhan**.
